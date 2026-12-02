@@ -11,6 +11,7 @@ import { Vector3 } from 'three';
 import { audio } from '../audio/AudioEngine.js';
 import { crearTexturaEtiqueta } from '../scene/texturas.js';
 import { Chip } from '../ui/comunes.jsx';
+import { Etiqueta3D, ZonaClic } from './tres.jsx';
 
 const DISPOSITIVOS = [
   { id: 'repetidor', nombre: 'Repetidor', capa: 'Capa 1 · Física', color: '#22d3ee' },
@@ -78,6 +79,8 @@ function Equipo({ datos, casa, destino, montado, sacudiendo, clickable, onElegir
     const k = 1 - Math.exp(-7 * dt);
     g.position.lerp(TMP.set(destino[0], destino[1], destino[2]), k);
     g.rotation.z = (1 - k) * g.rotation.z;
+    const escala = hover && clickable ? 1.08 : 1;
+    g.scale.setScalar(g.scale.x + (escala - g.scale.x) * k);
     if (sacudiendo) {
       const t = state.clock.elapsedTime;
       g.position.x += Math.sin(t * 48) * 0.035;
@@ -104,6 +107,7 @@ function Equipo({ datos, casa, destino, montado, sacudiendo, clickable, onElegir
         gl.domElement.style.cursor = 'default';
       }}
     >
+      <ZonaClic args={[0.46, 0.4, 0.45]} position={[0, 0.05, 0]} />
       <RoundedBox args={[0.36, 0.16, 0.28]} radius={0.02} smoothness={3} castShadow receiveShadow>
         <meshStandardMaterial
           color={colorCaja}
@@ -126,7 +130,7 @@ function Equipo({ datos, casa, destino, montado, sacudiendo, clickable, onElegir
 }
 
 /** Gabinete de 19" con tres bahías, rieles y tornillos. */
-function Rack({ ocupadas }) {
+function Rack({ ocupadas, activo = 3 }) {
   const texto = useMemo(() => crearTexturaEtiqueta('RACK 19"', '#fbbf24'), []);
   useEffect(() => () => texto.dispose(), [texto]);
   return (
@@ -153,8 +157,15 @@ function Rack({ ocupadas }) {
         <group key={i} position={[0, y, 0.22]}>
           <mesh receiveShadow>
             <planeGeometry args={[1.68, 0.34]} />
-            <meshStandardMaterial color={ocupadas[i] ? '#0f2a1e' : '#050b15'} metalness={0.3} roughness={0.9} />
+            <meshStandardMaterial
+              color={ocupadas[i] ? '#0f2a1e' : '#050b15'}
+              emissive={!ocupadas[i] && i === activo ? '#fbbf24' : '#000000'}
+              emissiveIntensity={!ocupadas[i] && i === activo ? 0.5 : 0}
+              metalness={0.3}
+              roughness={0.9}
+            />
           </mesh>
+          <Etiqueta3D texto={`U${i + 1}`} color={i === activo && !ocupadas[i] ? '#fbbf24' : '#64748b'} ancho={0.22} alto={0.12} position={[-0.76, 0, 0.02]} />
           {/* tornillos de montaje */}
           {[-0.8, 0.8].flatMap((x) => [0.13, -0.13].map((dy) => (
             <mesh key={`${x}-${dy}`} position={[x, dy, 0.01]} rotation={[Math.PI / 2, 0, 0]}>
@@ -194,7 +205,7 @@ function Escena2({ montados, onElegir, sacudiendo }) {
         <meshStandardMaterial color="#0a1322" roughness={0.7} metalness={0.35} />
       </mesh>
 
-      <Rack ocupadas={ocupadas} />
+      <Rack ocupadas={ocupadas} activo={montados.length} />
 
       {/* bandeja de equipos */}
       <RoundedBox args={[2.7, 0.06, 0.72]} radius={0.02} smoothness={3} position={[0, -0.42, 0.92]} castShadow receiveShadow>

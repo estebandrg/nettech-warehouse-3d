@@ -9,7 +9,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, RoundedBox } from '@react-three/drei';
 import { audio } from '../audio/AudioEngine.js';
 import { Chip } from '../ui/comunes.jsx';
-import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio } from './tres.jsx';
+import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio, ZonaClic } from './tres.jsx';
 
 const MEDIOS = [
   { id: 'utp', nombre: 'UTP', detalle: 'Cobre trenzado + RJ-45', color: '#22d3ee', pos: [-1.55, 0.2, 0.1] },
@@ -46,6 +46,7 @@ function Bobina({ medio, atenuado, onElegir, resaltado, fallo }) {
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        <ZonaClic args={[0.9, 0.6, 0.6]} position={[0, 0.05, 0]} />
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.38, 0.38, 0.22, 32]} />
           <meshStandardMaterial color={fallo ? '#f87171' : medio.color} emissive={fallo ? '#f87171' : resaltado ? medio.color : '#000000'} emissiveIntensity={fallo ? 1 : resaltado ? 0.9 : 0.1} metalness={0.5} roughness={0.45} transparent opacity={atenuado ? 0.35 : 1} />
@@ -76,6 +77,7 @@ function Palanca({ modo, atenuado, fallo, onElegir }) {
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        <ZonaClic args={[0.42, 0.6, 0.42]} position={[0, 0.16, 0]} />
         <RoundedBox args={[0.32, 0.14, 0.32]} radius={0.03} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial color={fallo ? '#3a1212' : '#1e293b'} emissive={fallo ? '#f87171' : '#000000'} emissiveIntensity={fallo ? 1 : 0} metalness={0.6} roughness={0.35} transparent opacity={atenuado ? 0.35 : 1} />
         </RoundedBox>

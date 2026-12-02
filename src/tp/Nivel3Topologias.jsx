@@ -10,7 +10,7 @@ import { ContactShadows, RoundedBox } from '@react-three/drei';
 import { Quaternion, Vector3 } from 'three';
 import { audio } from '../audio/AudioEngine.js';
 import { Chip } from '../ui/comunes.jsx';
-import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio } from './tres.jsx';
+import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio, ZonaClic } from './tres.jsx';
 
 const NODOS = [
   { id: 'H', nombre: 'SWITCH', pos: [0, 0.22, 0.55], central: true },
@@ -80,6 +80,7 @@ function Nodo({ nodo, seleccionado, onElegir }) {
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        <ZonaClic args={[0.52, alto + 0.3, 0.52]} position={[0, 0.05, 0]} />
         <RoundedBox args={[nodo.central ? 0.42 : 0.3, alto, 0.3]} radius={0.03} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial color={nodo.central ? '#3a2a08' : '#16233a'} emissive={seleccionado ? color : '#000000'} emissiveIntensity={seleccionado ? 0.9 : 0} metalness={0.6} roughness={0.35} />
         </RoundedBox>
@@ -88,6 +89,12 @@ function Nodo({ nodo, seleccionado, onElegir }) {
           <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.4} />
         </mesh>
         <Etiqueta3D texto={nodo.nombre} color={color} ancho={0.52} alto={0.14} position={[0, alto / 2 + 0.13, 0]} />
+        {seleccionado && (
+          <mesh position={[0, -alto / 2 + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.26, 0.016, 8, 32]} />
+            <meshBasicMaterial color={color} toneMapped={false} />
+          </mesh>
+        )}
       </group>
     </group>
   );
@@ -108,6 +115,7 @@ function BotonVerificar({ onVerificar, activo }) {
       }}
       onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
     >
+      <ZonaClic args={[1.1, 0.5, 0.6]} position={[0, 0.05, 0]} />
       <RoundedBox args={[0.86, 0.22, 0.32]} radius={0.04} smoothness={3} castShadow>
         <meshStandardMaterial color={activo ? '#0f766e' : '#1e293b'} emissive={activo ? '#14b8a6' : '#000000'} emissiveIntensity={activo ? 0.8 : 0} metalness={0.5} roughness={0.4} />
       </RoundedBox>

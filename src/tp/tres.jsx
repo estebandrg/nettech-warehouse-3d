@@ -37,6 +37,19 @@ export function Entorno3D({ acento = '#22d3ee', intensidad = 1 }) {
   );
 }
 
+/**
+ * Caja invisible de interacción. Se coloca dentro de un grupo con handlers:
+ * los eventos burbujean y amplían la zona clickeable sin tocar la geometría visible.
+ */
+export function ZonaClic({ args = [0.4, 0.4, 0.4], position = [0, 0, 0] }) {
+  return (
+    <mesh position={position}>
+      <boxGeometry args={args} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
+  );
+}
+
 /** Etiqueta plana con textura de canvas (sin descargar fuentes). */
 export function Etiqueta3D({ texto, color = '#22d3ee', ancho = 0.6, alto = 0.18, ...props }) {
   const tex = useMemo(() => crearTexturaEtiqueta(texto, color), [texto, color]);

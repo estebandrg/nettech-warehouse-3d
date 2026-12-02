@@ -9,7 +9,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, RoundedBox } from '@react-three/drei';
 import { audio } from '../audio/AudioEngine.js';
 import { Chip } from '../ui/comunes.jsx';
-import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio } from './tres.jsx';
+import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio, ZonaClic } from './tres.jsx';
 
 const EQUIPOS = [
   { id: 'switch', nombre: 'SWITCH PRINCIPAL', correcto: true, x: -2.7 },
@@ -36,6 +36,7 @@ function EquipoCert({ equipo, resuelto, fallo, onElegir }) {
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        <ZonaClic args={[0.6, 0.44, 0.5]} position={[0, 0.05, 0]} />
         <RoundedBox args={[0.5, 0.3, 0.34]} radius={0.03} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial color={resuelto ? '#0f3424' : '#16233a'} emissive={color} emissiveIntensity={resuelto ? 0.7 : 0.25} metalness={0.6} roughness={0.35} />
         </RoundedBox>
@@ -66,6 +67,7 @@ function Dial({ indice, resuelto, onGirar }) {
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        <ZonaClic args={[0.82, 0.58, 0.54]} position={[0, 0, 0.06]} />
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.34, 0.34, 0.12, 32]} />
           <meshStandardMaterial color="#1e293b" metalness={0.6} roughness={0.35} />
@@ -89,7 +91,7 @@ function Dial({ indice, resuelto, onGirar }) {
 function BitSwitch({ indice, on, deshabilitado, onCambiar }) {
   const gl = useThree((s) => s.gl);
   return (
-    <group position={[1.05 + indice * 0.16, 0.36, 0.15]}>
+    <group position={[1.05 + indice * 0.18, 0.36, 0.15]}>
       <group
         onClick={(e) => {
           e.stopPropagation();
@@ -101,6 +103,7 @@ function BitSwitch({ indice, on, deshabilitado, onCambiar }) {
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        <ZonaClic args={[0.16, 0.34, 0.3]} position={[0, 0.05, 0]} />
         <RoundedBox args={[0.12, 0.08, 0.16]} radius={0.02} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial color={on ? '#0f766e' : '#1e293b'} emissive={on ? '#14b8a6' : '#000000'} emissiveIntensity={on ? 0.9 : 0} metalness={0.6} roughness={0.35} />
         </RoundedBox>

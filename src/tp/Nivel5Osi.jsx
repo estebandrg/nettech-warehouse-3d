@@ -8,7 +8,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, RoundedBox } from '@react-three/drei';
 import { audio } from '../audio/AudioEngine.js';
 import { Chip } from '../ui/comunes.jsx';
-import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio } from './tres.jsx';
+import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio, ZonaClic } from './tres.jsx';
 
 const CAPAS = [
   { n: 1, nombre: 'FÍSICA', color: '#22d3ee' },
@@ -55,6 +55,7 @@ function Piso({ capa, resuelto, fallo, onElegir }) {
           gl.domElement.style.cursor = 'default';
         }}
       >
+        <ZonaClic args={[2.1, 0.25, 1.1]} />
         <RoundedBox args={[2.0, 0.22, 1.0]} radius={0.03} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial
             color={resuelto ? '#0f3424' : fallo ? '#3a1212' : '#111c30'}

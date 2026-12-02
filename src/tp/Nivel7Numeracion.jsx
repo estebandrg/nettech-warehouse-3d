@@ -8,7 +8,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, RoundedBox } from '@react-three/drei';
 import { audio } from '../audio/AudioEngine.js';
 import { Chip } from '../ui/comunes.jsx';
-import { Entorno3D, Etiqueta3D, PantallaTexto, Piso3D, useCierreTP, useCursorLimpio } from './tres.jsx';
+import { Entorno3D, Etiqueta3D, PantallaTexto, Piso3D, useCierreTP, useCursorLimpio, ZonaClic } from './tres.jsx';
 
 const PESOS = [128, 64, 32, 16, 8, 4, 2, 1];
 const RONDAS = [
@@ -34,6 +34,7 @@ function Interruptor({ indice, peso, on, onCambiar }) {
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        <ZonaClic args={[0.24, 0.36, 0.44]} position={[0, 0.05, 0]} />
         <RoundedBox args={[0.22, 0.1, 0.3]} radius={0.02} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial color={on ? '#0f766e' : '#1e293b'} emissive={on ? '#14b8a6' : '#000000'} emissiveIntensity={on ? 0.9 : 0} metalness={0.6} roughness={0.35} />
         </RoundedBox>
@@ -62,6 +63,7 @@ function BotonConfirmar({ onConfirmar, activo }) {
       }}
       onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
     >
+      <ZonaClic args={[0.66, 0.5, 0.66]} position={[0, 0.05, 0]} />
       <mesh position={[0, 0.02, 0]} castShadow>
         <cylinderGeometry args={[0.17, 0.2, 0.12, 24]} />
         <meshStandardMaterial color={activo ? '#b91c1c' : '#7f1d1d'} emissive={activo ? '#ef4444' : '#000000'} emissiveIntensity={activo ? 0.6 : 0} metalness={0.6} roughness={0.35} />

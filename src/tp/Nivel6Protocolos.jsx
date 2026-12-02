@@ -9,7 +9,7 @@ import { ContactShadows, RoundedBox } from '@react-three/drei';
 import { Vector3 } from 'three';
 import { audio } from '../audio/AudioEngine.js';
 import { Chip } from '../ui/comunes.jsx';
-import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio } from './tres.jsx';
+import { Entorno3D, Etiqueta3D, Piso3D, useCierreTP, useCursorLimpio, ZonaClic } from './tres.jsx';
 
 const CAPAS = [
   { id: 'app', nombre: 'APLICACIÓN', color: '#34d399', x: -1.95 },
@@ -72,6 +72,7 @@ function Contenedor({ capa, onElegir, deshabilitado, activo, fallo }) {
           gl.domElement.style.cursor = 'default';
         }}
       >
+        <ZonaClic args={[1.06, 0.64, 0.8]} position={[0, 0.06, 0]} />
         <RoundedBox args={[0.98, 0.5, 0.62]} radius={0.03} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial color={activo ? '#0f3424' : fallo ? '#3a1212' : '#111c30'} emissive={color} emissiveIntensity={hover ? 0.6 : activo ? 0.7 : 0.2} metalness={0.5} roughness={0.45} />
         </RoundedBox>
