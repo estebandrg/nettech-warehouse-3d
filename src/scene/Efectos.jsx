@@ -12,7 +12,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-export default function Efectos({ intensidad = 0.42, radio = 0.55, umbral = 0.82 }) {
+export default function Efectos({ intensidad = 0.42, radio = 0.55, umbral = 1 } = {}) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
@@ -29,9 +29,9 @@ export default function Efectos({ intensidad = 0.42, radio = 0.55, umbral = 0.82
   }, [gl, scene, camera, intensidad, radio, umbral]);
 
   useEffect(() => {
-    composer.setPixelRatio(dpr);
+    composer.setPixelRatio(dpr || gl.getPixelRatio());
     composer.setSize(size.width, size.height);
-  }, [composer, size.width, size.height, dpr]);
+  }, [composer, size.width, size.height, dpr, gl]);
 
   useEffect(() => () => composer.dispose(), [composer]);
 

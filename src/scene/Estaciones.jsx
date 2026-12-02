@@ -52,7 +52,7 @@ function Estacion({ entrada, sombras }) {
         <meshStandardMaterial color="#243246" roughness={0.48} metalness={0.45} envMapIntensity={0.6} />
       </RoundedBox>
       <RoundedBox args={[e.anchoMostrador + 0.12, 0.07, 1.02]} radius={0.025} smoothness={4} position={[0, 1.035, -12.3]} receiveShadow>
-        <meshStandardMaterial color="#5b6b80" roughness={0.32} metalness={0.62} envMapIntensity={0.8} />
+        <meshPhysicalMaterial color="#5b6b80" roughness={0.26} metalness={0.6} clearcoat={0.6} clearcoatRoughness={0.18} envMapIntensity={1} />
       </RoundedBox>
       <mesh position={[0, 0.5, -11.84]}>
         <boxGeometry args={[e.anchoMostrador - 0.2, 0.07, 0.025]} />

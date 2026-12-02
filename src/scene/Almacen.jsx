@@ -1,5 +1,6 @@
 /** Warehouse shell: floor, walls, roof beams, hanging lamps and global lighting. */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { RepeatWrapping } from 'three';
 import { LIMITES, ALTURA_PAREDES, ESTACIONES, MESA } from './layout.js';
 import { crearRugosidadPiso, crearTexturaPared, crearTexturaPiso } from './texturas.js';
@@ -20,9 +21,11 @@ function Piso() {
     const c = crearTexturaPiso(rnd);
     c.wrapS = c.wrapT = RepeatWrapping;
     c.repeat.set(ANCHO / 8, FONDO / 8);
+    c.anisotropy = 16;
     const r = crearRugosidadPiso(rnd);
     r.wrapS = r.wrapT = RepeatWrapping;
     r.repeat.set(ANCHO / 8, FONDO / 8);
+    r.anisotropy = 16;
     return { color: c, rugosidad: r };
   }, []);
   useEffect(() => () => {
@@ -34,7 +37,18 @@ function Piso() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[ANCHO, FONDO]} />
-        <meshStandardMaterial map={color} roughnessMap={rugosidad} roughness={0.82} metalness={0.12} envMapIntensity={0.55} />
+        <meshPhysicalMaterial
+          map={color}
+          roughnessMap={rugosidad}
+          bumpMap={rugosidad}
+          bumpScale={0.018}
+          roughness={0.62}
+          metalness={0.22}
+          clearcoat={0.32}
+          clearcoatRoughness={0.45}
+          reflectivity={0.5}
+          envMapIntensity={0.8}
+        />
       </mesh>
 
       {/* yellow safety lanes */}
@@ -85,7 +99,7 @@ function Paredes() {
   }, []);
   useEffect(() => () => tex.dispose(), [tex]);
 
-  const MaterialPared = () => <meshStandardMaterial map={tex} roughness={0.92} metalness={0.04} envMapIntensity={0.25} />;
+  const MaterialPared = () => <meshStandardMaterial map={tex} bumpMap={tex} bumpScale={0.025} roughness={0.9} metalness={0.05} envMapIntensity={0.3} />;
 
   return (
     <group>
@@ -246,6 +260,100 @@ function Lamparas() {
   );
 }
 
+/** Ceiling fans add motion and readable silhouette detail without new assets. */
+function Ventilador({ position }) {
+  const aspas = useRef(null);
+  useFrame((_, dt) => {
+    if (aspas.current) aspas.current.rotation.y += dt * 2.1;
+  });
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.34, 0]}>
+        <cylinderGeometry args={[0.06, 0.06, 0.68, 12]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.4} />
+      </mesh>
+      <mesh castShadow>
+        <cylinderGeometry args={[0.5, 0.58, 0.16, 32]} />
+        <meshStandardMaterial color="#334155" metalness={0.75} roughness={0.35} envMapIntensity={0.7} />
+      </mesh>
+      <mesh position={[0, -0.09, 0]}>
+        <torusGeometry args={[0.46, 0.028, 10, 36]} />
+        <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.25} />
+      </mesh>
+      <group ref={aspas} position={[0, -0.1, 0]}>
+        {[0, 1, 2, 3].map((i) => {
+          const a = (i * Math.PI) / 2;
+          return (
+            <mesh key={i} position={[Math.cos(a) * 0.22, 0, Math.sin(a) * 0.22]} rotation={[0.18, -a, 0]}>
+              <boxGeometry args={[0.5, 0.02, 0.17]} />
+              <meshStandardMaterial color="#64748b" metalness={0.65} roughness={0.4} />
+            </mesh>
+          );
+        })}
+      </group>
+    </group>
+  );
+}
+
+/** Overhead HVAC ducts with joint rings and vents. */
+function Ductos() {
+  const largo = ANCHO - 1.6;
+  return (
+    <group position={[0, H - 0.55, 0]}>
+      {[-4.4, 4.4].map((z) => (
+        <group key={z} position={[0, 0, z]}>
+          <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.42, 0.42, largo, 24]} />
+            <meshStandardMaterial color="#5b6b80" metalness={0.78} roughness={0.38} envMapIntensity={0.65} />
+          </mesh>
+          {Array.from({ length: 9 }, (_, i) => (
+            <mesh key={i} position={[-largo / 2 + 0.8 + i * ((largo - 1.2) / 8), 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <torusGeometry args={[0.44, 0.035, 8, 24]} />
+              <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.35} />
+            </mesh>
+          ))}
+          {[-12, -4, 4, 12].map((x) => (
+            <mesh key={x} position={[x, -0.46, 0]}>
+              <boxGeometry args={[1.3, 0.06, 0.5]} />
+              <meshStandardMaterial color="#0f172a" metalness={0.5} roughness={0.5} />
+            </mesh>
+          ))}
+          {[-15, 0, 15].map((x) => (
+            <mesh key={`s${x}`} position={[x, 0.5, 0]}>
+              <cylinderGeometry args={[0.02, 0.02, 0.55, 8]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.6} roughness={0.4} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Wall-mounted fire extinguishers near the structural pilasters. */
+function Extintores() {
+  return (
+    <group>
+      {[-12, 0, 12].map((x) => (
+        <group key={x} position={[x, 0.72, LIMITES.minZ + 0.36]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.1, 0.1, 0.46, 20]} />
+            <meshStandardMaterial color="#b91c1c" roughness={0.42} metalness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.27, 0]}>
+            <cylinderGeometry args={[0.035, 0.045, 0.1, 12]} />
+            <meshStandardMaterial color="#111827" metalness={0.6} roughness={0.4} />
+          </mesh>
+          <mesh position={[0.07, 0.2, 0]}>
+            <boxGeometry args={[0.16, 0.025, 0.035]} />
+            <meshStandardMaterial color="#0f172a" metalness={0.5} roughness={0.5} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 /** Color point lights: the preset decides how many (most expensive part of the forward renderer). */
 const ORDEN_LUCES = [0, 4, 2, 6, 1, 5, 3, 7];
 
@@ -270,14 +378,14 @@ export function Luces({ preset }) {
   const sombra = preset.sombras;
   return (
     <>
-      <color attach="background" args={['#070c16']} />
-      <fog attach="fog" args={['#070c16', 30, 82]} />
-      <ambientLight intensity={0.32} color="#c7d2fe" />
-      <hemisphereLight args={['#bae6fd', '#111827', 0.5]} />
+      <color attach="background" args={['#060a13']} />
+      <fog attach="fog" args={['#060a13', 26, 78]} />
+      <ambientLight intensity={0.24} color="#c7d2fe" />
+      <hemisphereLight args={['#bae6fd', '#0b1220', 0.42]} />
       <directionalLight
         position={[9, 15, 7]}
-        intensity={1.55}
-        color="#e0f2fe"
+        intensity={2.15}
+        color="#e8f4ff"
         castShadow={sombra}
         shadow-mapSize={[preset.mapaSombra, preset.mapaSombra]}
         shadow-camera-left={-24}
@@ -286,10 +394,11 @@ export function Luces({ preset }) {
         shadow-camera-bottom={-18}
         shadow-camera-near={1}
         shadow-camera-far={44}
-        shadow-bias={-0.00035}
-        shadow-normalBias={0.02}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.018}
+        shadow-radius={4}
       />
-      <directionalLight position={[-10, 8, -9]} intensity={0.5} color="#93c5fd" />
+      <directionalLight position={[-10, 8, -9]} intensity={0.65} color="#93c5fd" />
       {indices.map((i) => (
         <LuzEstacion key={i} indice={i} />
       ))}
@@ -304,7 +413,11 @@ export default function Almacen() {
       <Piso />
       <Paredes />
       <Techo />
+      <Ductos />
       <Lamparas />
+      <Ventilador position={[-10, H - 0.95, 0]} />
+      <Ventilador position={[10, H - 0.95, 0]} />
+      <Extintores />
     </group>
   );
 }

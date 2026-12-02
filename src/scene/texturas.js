@@ -229,8 +229,55 @@ export function crearRugosidadPiso(rnd) {
   return finalizar(c, { srgb: false, aniso: 4 });
 }
 
-/** Painted industrial wall panels. */
-export function crearTexturaPared(rnd) {
+/** Varnished workshop wood: warm grain for the work table top. */
+export function crearTexturaMadera(rnd) {
+  const { c, ctx } = lienzo(1024, 256);
+  const base = ctx.createLinearGradient(0, 0, 1024, 256);
+  base.addColorStop(0, '#8a5a18');
+  base.addColorStop(0.5, '#9c6820');
+  base.addColorStop(1, '#7c4f14');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 1024, 256);
+
+  // long grain bands
+  for (let i = 0; i < 260; i++) {
+    const y = rnd() * 256;
+    const alpha = 0.04 + rnd() * 0.12;
+    ctx.strokeStyle = rnd() > 0.5 ? `rgba(63,42,16,${alpha})` : `rgba(214,166,88,${alpha * 0.7})`;
+    ctx.lineWidth = 0.5 + rnd() * 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-20, y);
+    for (let x = -20; x <= 1044; x += 32) {
+      ctx.lineTo(x, y + Math.sin(x * 0.012 + i * 0.7) * (1.2 + rnd() * 2.2));
+    }
+    ctx.stroke();
+  }
+
+  // knots
+  for (let i = 0; i < 5; i++) {
+    const x = rnd() * 1024;
+    const y = rnd() * 256;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 16 + rnd() * 14);
+    g.addColorStop(0, 'rgba(48,31,12,0.55)');
+    g.addColorStop(0.6, 'rgba(90,58,22,0.28)');
+    g.addColorStop(1, 'rgba(150,102,40,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 26, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // satin sheen
+  const sheen = ctx.createLinearGradient(0, 0, 0, 256);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.07)');
+  sheen.addColorStop(0.45, 'rgba(255,255,255,0.0)');
+  sheen.addColorStop(1, 'rgba(0,0,0,0.10)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, 1024, 256);
+  return finalizar(c);
+}
+
+/** Painted industrial wall panels. */export function crearTexturaPared(rnd) {
   const { c, ctx } = lienzo(512, 512);
   ctx.fillStyle = '#6b7685';
   ctx.fillRect(0, 0, 512, 512);

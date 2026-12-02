@@ -6,7 +6,9 @@ import { placaPorReputacion } from '../data/progresion.js';
 import { useJuego } from '../state/useJuego.js';
 import { MESA } from './layout.js';
 import { ModeloHerramienta, ModeloMesa } from './modelos.jsx';
-import { crearTexturaPlaca } from './texturas.js';
+import { crearTexturaMadera, crearTexturaPlaca } from './texturas.js';
+import { semilla } from '../utils/mate.js';
+import { RepeatWrapping } from 'three';
 
 const TOPE = MESA.h;
 
@@ -43,11 +45,28 @@ function Placa() {
 export default function Mesa({ sombras }) {
   const herramientas = useJuego((s) => s.herramientas);
   const mejoras = useJuego((s) => s.mesa);
+  const madera = useMemo(() => {
+    const t = crearTexturaMadera(semilla(91));
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.repeat.set(2.2, 1);
+    t.anisotropy = 8;
+    return t;
+  }, []);
+  useEffect(() => () => madera.dispose(), [madera]);
   return (
     <group position={[MESA.x, 0, MESA.z]}>
       {/* top */}
       <RoundedBox args={[MESA.w, 0.09, MESA.d]} radius={0.02} smoothness={4} position={[0, TOPE - 0.045, 0]} castShadow={sombras} receiveShadow>
-        <meshStandardMaterial color="#8a5a18" roughness={0.42} metalness={0.08} envMapIntensity={0.55} />
+        <meshPhysicalMaterial
+          map={madera}
+          bumpMap={madera}
+          bumpScale={0.006}
+          roughness={0.38}
+          metalness={0.06}
+          clearcoat={0.45}
+          clearcoatRoughness={0.38}
+          envMapIntensity={0.7}
+        />
       </RoundedBox>
       {/* edge band */}
       <mesh position={[0, TOPE - 0.08, MESA.d / 2 - 0.01]}>

@@ -38,30 +38,35 @@ export default function Escena() {
   const dpr = Math.min(dispositivo, adaptativa ? dprMin + (dprMax - dprMin) * factor : dprMax);
   const ledsPorUnidad = preset.luces === 0 ? 3 : 6;
   const pesado = preset.id === 'alto';
+  const exposicion = pesado ? 1.06 : 1.12;
 
   return (
     // The Canvas is re-created when the preset changes because `antialias` is fixed at context creation.
     <div style={{ position: 'absolute', inset: 0 }}>
       <Canvas
         key={preset.id}
-        shadows={preset.sombras ? 'soft' : false}
+        shadows={preset.sombras ? 'percentage' : false}
         dpr={dpr}
-        camera={{ fov: 68, near: 0.08, far: 130, position: [0, 4, 12] }}
-        gl={{ antialias: preset.antialias, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+        camera={{ fov: 66, near: 0.08, far: 130, position: [0, 4, 12] }}
+        gl={{ antialias: preset.antialias, powerPreference: 'high-performance', toneMapping: ACESFilmicToneMapping, toneMappingExposure: exposicion }}
         onCreated={({ gl }) => registrarCanvas(gl.domElement)}
       >
         {adaptativa && <PerformanceMonitor onChange={({ factor: f }) => setFactor(f)} />}
+        {preset.sombras && preset.id !== 'bajo' && (
+          <SoftShadows size={pesado ? 32 : 24} samples={pesado ? 18 : 10} focus={0.45} />
+        )}
         <Entorno />
         <Luces preset={preset} />
         {preset.sombras && (
-          <ContactShadows position={[0, 0.025, 0]} scale={44} resolution={pesado ? 1024 : 512} blur={2.4} far={6} opacity={0.55} frames={1} color="#020617" />
+          <ContactShadows position={[0, 0.025, 0]} scale={44} resolution={pesado ? 2048 : 1024} blur={2.2} far={6} opacity={0.6} frames={1} color="#020617" />
         )}
         <Almacen preset={preset} />
         <Estaciones sombras={preset.sombras} />
         <Equipos sombras={preset.sombras} ledsPorUnidad={ledsPorUnidad} />
         <Tecnico sombras={preset.sombras} />
         <Mesa sombras={preset.sombras} />
-        <Sparkles count={pesado ? 140 : 70} scale={[36, 6, 24]} position={[0, 3.6, 0]} size={pesado ? 2.4 : 1.8} speed={0.18} opacity={0.32} color="#a5f3fc" noise={1} />
+        <Sparkles count={pesado ? 220 : 110} scale={[38, 7, 26]} position={[0, 3.8, 0]} size={pesado ? 2.8 : 2.1} speed={0.16} opacity={0.36} color="#a5f3fc" noise={1} />
+        {preset.id !== 'bajo' && <Efectos intensidad={pesado ? 0.55 : 0.4} radio={0.58} umbral={0.95} />}
         <Controlador />
       </Canvas>
     </div>

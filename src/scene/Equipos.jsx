@@ -15,7 +15,7 @@ function Rack({ r, sombras }) {
     <group position={[r.x, 0, r.z]} rotation={[0, r.rotY, 0]}>
       {/* cabinet body */}
       <RoundedBox args={[r.w, r.h, r.d]} radius={0.035} smoothness={4} position={[0, r.h / 2, 0]} castShadow={sombras} receiveShadow>
-        <meshStandardMaterial color="#101827" roughness={0.42} metalness={0.72} envMapIntensity={0.7} />
+        <meshPhysicalMaterial color="#101827" roughness={0.36} metalness={0.72} clearcoat={0.45} clearcoatRoughness={0.3} envMapIntensity={0.85} />
       </RoundedBox>
 
       {/* feet */}
@@ -41,7 +41,7 @@ function Rack({ r, sombras }) {
         return (
           <group key={u} position={[0, y, r.d / 2 + 0.025]}>
             <RoundedBox args={[0.92, 0.215, 0.06]} radius={0.012} smoothness={3}>
-              <meshStandardMaterial color={tipo === 0 ? '#1b2638' : tipo === 1 ? '#202f45' : '#172033'} roughness={0.36} metalness={0.62} envMapIntensity={0.8} />
+              <meshPhysicalMaterial color={tipo === 0 ? '#1b2638' : tipo === 1 ? '#202f45' : '#172033'} roughness={0.3} metalness={0.62} clearcoat={0.35} clearcoatRoughness={0.25} envMapIntensity={0.9} />
             </RoundedBox>
             {/* vent slots */}
             {Array.from({ length: 6 }, (_, i) => (
