@@ -85,11 +85,25 @@ function Cable({ cable, conectado, onClick }) {
     return new CatmullRomCurve3([p0, p1, p2]);
   }, [cable]);
   const geo = useMemo(() => new TubeGeometry(curva, 28, 0.024, 8, false), [curva]);
-  // Volumen de clic más generoso que el cable visible, para que sea fácil de acertar.
-  const hitGeo = useMemo(() => new TubeGeometry(curva, 20, 0.07, 6, false), [curva]);
+  // Volumen de clic bastante más generoso que el cable visible: el cable real es
+  // fino y a esta distancia cuesta acertarle con el puntero.
+  const hitGeo = useMemo(() => new TubeGeometry(curva, 24, 0.14, 8, false), [curva]);
   useEffect(() => () => { geo.dispose(); hitGeo.dispose(); }, [geo, hitGeo]);
   return (
-    <>
+    <group
+      onClick={(e) => {
+        if (conectado) return;
+        e.stopPropagation();
+        onClick();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        if (!conectado) gl.domElement.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        gl.domElement.style.cursor = 'default';
+      }}
+    >
       <mesh geometry={geo} castShadow>
         <meshStandardMaterial
           color={conectado ? '#34d399' : '#64748b'}
@@ -101,24 +115,18 @@ function Cable({ cable, conectado, onClick }) {
           opacity={conectado ? 1 : 0.55}
         />
       </mesh>
-      <mesh
-        geometry={hitGeo}
-        onClick={(e) => {
-          if (conectado) return;
-          e.stopPropagation();
-          onClick();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          if (!conectado) gl.domElement.style.cursor = 'pointer';
-        }}
-        onPointerOut={() => {
-          gl.domElement.style.cursor = 'default';
-        }}
-      >
+      {/* Volumen de clic a lo largo del cable. */}
+      <mesh geometry={hitGeo}>
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-    </>
+      {/* Volumen extra en cada conector, donde el tubo queda abierto. */}
+      {[cable.a, cable.b].map((p, i) => (
+        <mesh key={i} position={p}>
+          <sphereGeometry args={[0.18, 12, 12]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -194,6 +202,7 @@ function PantallaOnda({ enBanda, frecuencia }) {
 
 /** Deslizador físico de frecuencia sobre el banco. */
 function Deslizador({ frecuencia, setFrecuencia, activo }) {
+  const arrastrando = useRef(false);
   const aplicar = (xMundo) => {
     if (!activo) return;
     const local = (xMundo - GRUPO_X + TRACK / 2) / TRACK;
@@ -224,22 +233,27 @@ function Deslizador({ frecuencia, setFrecuencia, activo }) {
         <cylinderGeometry args={[0.045, 0.05, 0.07, 20]} />
         <meshStandardMaterial color={activo ? '#22d3ee' : '#475569'} emissive={activo ? '#0891b2' : '#000000'} emissiveIntensity={activo ? 1.1 : 0} metalness={0.6} roughness={0.3} />
       </mesh>
-      {/* superficie de interacción (invisible) */}
+      {/* superficie de interacción (invisible y amplia, cubre toda la base) */}
       <mesh
-        position={[0, 0.11, 0]}
+        position={[0, 0.16, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
         onPointerDown={(e) => {
           e.stopPropagation();
+          arrastrando.current = true;
           aplicar(e.point.x);
         }}
         onPointerMove={(e) => {
-          if (e.buttons) {
-            e.stopPropagation();
-            aplicar(e.point.x);
-          }
+          if (!arrastrando.current) return;
+          e.stopPropagation();
+          aplicar(e.point.x);
         }}
+        onPointerUp={(e) => {
+          e.stopPropagation();
+          arrastrando.current = false;
+        }}
+        onPointerOut={() => { arrastrando.current = false; }}
       >
-        <planeGeometry args={[TRACK + 0.22, 0.4]} />
+        <planeGeometry args={[TRACK + 0.4, 0.85]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
     </group>
@@ -352,6 +366,11 @@ function Escena1({ conectados, onCable, frecuencia, setFrecuencia, todas, enBand
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
+        {/* Hitbox amplia: cubre el módem completo, incluso antenas y LEDs. */}
+        <mesh position={[0, 0.06, 0]}>
+          <boxGeometry args={[0.98, 0.72, 0.78]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
         <RoundedBox args={[0.62, 0.2, 0.4]} radius={0.03} smoothness={3} castShadow receiveShadow>
           <meshStandardMaterial color="#243352" roughness={0.4} metalness={0.55} />
         </RoundedBox>
