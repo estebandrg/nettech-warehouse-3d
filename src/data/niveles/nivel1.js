@@ -238,6 +238,63 @@ export default {
       ],
       correcta: 'b',
     },
+    {
+      id: 'n1-t4-filtro',
+      tipo: 'rango',
+      titulo: 'Ajusta el filtro de banda vocal',
+      enunciado: 'Configura el filtro de la estación para dejar pasar solo la banda vocal de la red telefónica tradicional. Indica la frecuencia mínima y la máxima, en Hz.',
+      wiki: ['n1-banda-vocal'],
+      porQue:
+        'La red telefónica tradicional está optimizada para la voz humana en el rango de 300 a 3000 Hz, y las señales digitales binarias sufren distorsión en ese medio.',
+      campos: [
+        { id: 'f1', etiqueta: 'Frecuencia mínima', unidad: 'Hz', correcto: 300, tolerancia: 0 },
+        { id: 'f2', etiqueta: 'Frecuencia máxima', unidad: 'Hz', correcto: 3000, tolerancia: 0 },
+      ],
+    },
+    {
+      id: 'n1-t5-modulacion',
+      tipo: 'ordenar',
+      titulo: 'Camino de los datos por la línea telefónica',
+      enunciado: 'Ordena el recorrido de los datos digitales del Café Aurora cuando viajan por una línea telefónica analógica.',
+      wiki: ['n1-modem'],
+      porQue:
+        'Para enviar datos digitales por líneas analógicas el módem modifica una onda portadora de frecuencia fija (modula) y el módem receptor recupera los datos (demodula).',
+      elementos: [
+        { id: 'e1', texto: 'Datos digitales del equipo transmisor' },
+        { id: 'e2', texto: 'El módem modula una onda portadora de frecuencia fija' },
+        { id: 'e3', texto: 'La señal viaja por la línea telefónica analógica' },
+        { id: 'e4', texto: 'El módem receptor demodula la señal' },
+        { id: 'e5', texto: 'Datos digitales recuperados en el equipo receptor' },
+      ],
+    },
+    {
+      id: 'n1-t6-modem',
+      tipo: 'seleccion',
+      titulo: 'Instala el dispositivo correcto',
+      enunciado: 'El Café Aurora quiere enviar datos digitales por su línea telefónica analógica. ¿Qué instalas en cada extremo?',
+      wiki: ['n1-modem', 'n1-banda-vocal'],
+      porQue:
+        'Las señales digitales binarias sufren distorsión en la banda vocal; el módem convierte datos digitales a analógicos y viceversa mediante una onda portadora.',
+      opciones: [
+        { id: 'a', texto: 'Un módem (Modulador-Demodulador)' },
+        {
+          id: 'b',
+          texto: 'Conectar la salida digital directo a la línea telefónica',
+          error: 'La línea está optimizada para voz (300 a 3000 Hz) y las señales digitales binarias sufren distorsión en ese medio. Hace falta modularlas con un módem.',
+        },
+        {
+          id: 'c',
+          texto: 'Un enlace punto a multipunto',
+          error: 'Punto a multipunto es una modalidad de transmisión (un transmisor, varios receptores); no convierte señales digitales en analógicas.',
+        },
+        {
+          id: 'd',
+          texto: 'Un filtro que permita pasar todas las frecuencias',
+          error: 'La red telefónica tradicional está optimizada para la banda vocal (300 a 3000 Hz): un filtro no cambia eso. El módem adapta los datos digitales a esa banda.',
+        },
+      ],
+      correcta: 'a',
+    },
   ],
 
   /* --------------------------------------------------------------- Comms */

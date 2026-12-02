@@ -38,11 +38,13 @@ test('nueva partida: nivel 1 abierto, nada completado, rango inicial', () => {
   assert.equal(juego().fase, 'jugando');
 });
 
-test('cualquier estación se abre desde el inicio, en el orden que elija el jugador', () => {
-  assert.equal(juego().iniciarNivel(8), true);
-  assert.equal(juego().nivelActivo, 8);
-  assert.equal(juego().iniciarNivel(3), true);
-  assert.equal(juego().nivelActivo, 3);
+test('la progresión es lineal: solo el nivel 1 está abierto al inicio', () => {
+  assert.equal(juego().iniciarNivel(2), false);
+  assert.equal(juego().iniciarNivel(1), true);
+  assert.equal(juego().nivelActivo, 1);
+  resolverNivel(1);
+  assert.equal(juego().iniciarNivel(2), true);
+  assert.equal(juego().nivelActivo, 2);
 });
 
 test('ids inválidos se rechazan', () => {
@@ -90,6 +92,19 @@ test('repetir un nivel aprobado no duplica recompensas', () => {
   assert.deepEqual(juego().completados, [1]);
 });
 
+test('completarTP aprueba el nivel y entrega la recompensa una sola vez', () => {
+  const nivel = obtenerNivel(1);
+  juego().iniciarNivel(1);
+  const r = juego().completarTP();
+  assert.equal(r.ok, true);
+  assert.deepEqual(juego().completados, [1]);
+  assert.equal(juego().creditos, nivel.recompensa.creditos);
+  assert.equal(juego().reputacion, nivel.recompensa.reputacion + nivel.tareas.length * 10 + 25);
+  const repetido = juego().completarTP();
+  assert.equal(repetido.primeraVez, false);
+  assert.equal(juego().creditos, nivel.recompensa.creditos);
+});
+
 test('la respuesta excelente al Jefe suma el bono de reputación', () => {
   const nivel = obtenerNivel(1);
   const mejor = nivel.comms.consultaTecnica.opciones.find((o) => o.calidad === 'excelente');
@@ -100,21 +115,21 @@ test('la respuesta excelente al Jefe suma el bono de reputación', () => {
   assert.equal(juego().reputacion, nivel.recompensa.reputacion + nivel.tareas.length * 10 + 25);
 });
 
-test('la carrera se completa en orden libre y termina en Ingeniero Senior', () => {
-  for (const i of [8, 3, 1, 5, 2, 7, 4, 6]) assert.equal(resolverNivel(i).ok, true, `nivel ${i}`);
+test('la carrera se completa en orden y termina en Ingeniero Senior', () => {
+  for (let i = 1; i <= 8; i++) assert.equal(resolverNivel(i).ok, true, `nivel ${i}`);
   assert.deepEqual(juego().completados, [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.equal(juego().rango, 'Ingeniero Senior');
 });
 
-test('el rango depende de cuántos niveles distintos se aprobaron, no del orden', () => {
-  resolverNivel(8);
-  resolverNivel(3);
-  assert.equal(juego().rango, 'Técnico Nivel 1');
+test('el rango cuenta los niveles aprobados de forma consecutiva', () => {
+  resolverNivel(1);
+  assert.equal(juego().rango, 'Pasante Certificado');
+  assert.equal(juego().iniciarNivel(3), false);
 });
 
 test('aprobar un nivel muestra un aviso breve', () => {
-  resolverNivel(2);
-  assert.match(juego().aviso.texto, /Nivel 2 aprobado/);
+  resolverNivel(1);
+  assert.match(juego().aviso.texto, /Nivel 1 aprobado/);
 });
 
 test('el progreso se guarda y continuar lo restaura', () => {
@@ -128,10 +143,10 @@ test('el progreso se guarda y continuar lo restaura', () => {
   assert.equal(juego().rango, 'Pasante Certificado');
 });
 
-test('un guardado corrupto se sanea: ids inválidos y duplicados se descartan', () => {
-  memoria.set(CLAVE_PARTIDA, JSON.stringify({ completados: [2, 3, 2, 'x', 99], creditos: -50, reputacion: 'x' }));
+test('un guardado corrupto se sanea: solo el prefijo consecutivo válido', () => {
+  memoria.set(CLAVE_PARTIDA, JSON.stringify({ completados: [1, 2, 2, 'x', 99], creditos: -50, reputacion: 'x' }));
   assert.equal(juego().continuar(), true);
-  assert.deepEqual(juego().completados, [2, 3]);
+  assert.deepEqual(juego().completados, [1, 2]);
   assert.equal(juego().rango, 'Técnico Nivel 1');
   assert.equal(juego().creditos, 0);
   assert.equal(juego().reputacion, 0);

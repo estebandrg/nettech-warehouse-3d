@@ -227,6 +227,79 @@ export default {
         { id: 'i7', texto: 'Infrarrojo y láser en aire libre', categoria: 'nog', porQue: 'Comunicaciones inalámbricas a corta distancia o al aire libre: no guiados.' },
       ],
     },
+    {
+      id: 'n4-t4-duplex',
+      tipo: 'clasificar',
+      titulo: 'Configura el modo de transmisión',
+      enunciado: 'Asigna a cada ejemplo del taller su modo de transmisión: Simplex, Half-Duplex o Full-Duplex.',
+      wiki: ['n4-duplex'],
+      porQue: 'Simplex: un único sentido. Half-Duplex: ambos sentidos pero uno a la vez. Full-Duplex: transmisión y recepción simultáneas.',
+      categorias: [
+        { id: 'sim', nombre: 'Simplex' },
+        { id: 'hal', nombre: 'Half-Duplex' },
+        { id: 'ful', nombre: 'Full-Duplex' },
+      ],
+      items: [
+        { id: 'i1', texto: 'Radiofrecuencia comercial', categoria: 'sim', porQue: 'La radiofrecuencia comercial transmite en un único sentido: Simplex.' },
+        { id: 'i2', texto: 'Walkie-talkie', categoria: 'hal', porQue: 'Bidireccional, pero solo un sentido a la vez: Half-Duplex.' },
+        { id: 'i3', texto: 'Telefonía', categoria: 'ful', porQue: 'Se transmite y recibe a la vez en ambos sentidos: Full-Duplex.' },
+        { id: 'i4', texto: 'Ethernet moderna', categoria: 'ful', porQue: 'Ethernet moderna es Full-Duplex: transmisión y recepción simultáneas.' },
+        { id: 'i5', texto: 'Un canal que solo va del emisor hacia el receptor', categoria: 'sim', porQue: 'Transmisión en un único sentido: Simplex.' },
+        { id: 'i6', texto: 'Dos personas hablan por turnos: mientras una transmite, la otra solo escucha', categoria: 'hal', porQue: 'Ambos sentidos, pero solo uno a la vez: Half-Duplex.' },
+      ],
+    },
+    {
+      id: 'n4-t5-microondas',
+      tipo: 'seleccion',
+      titulo: 'Alinea las antenas',
+      enunciado: 'Radio Voz del Lago instalará antenas parabólicas de microondas terrestres entre su estudio y su torre. ¿Qué requisito debes asegurar?',
+      wiki: ['n4-no-guiados'],
+      porQue: 'Las microondas terrestres (1 GHz a 30 GHz) requieren alineación directa y línea de vista entre antenas parabólicas.',
+      opciones: [
+        {
+          id: 'a',
+          texto: 'Alineación directa y línea de vista entre las antenas.',
+        },
+        {
+          id: 'b',
+          texto: 'Conectar las antenas con cable coaxial.',
+          error: 'Las microondas terrestres son un medio no guiado: la comunicación viaja por el aire y exige alineación directa y línea de vista, no un cable entre antenas.',
+        },
+        {
+          id: 'c',
+          texto: 'Apuntarlas a un satélite geoestacionario.',
+          error: 'Eso son microondas satelitales (GEO o LEO). En el enlace terrestre las antenas parabólicas se alinean entre sí con línea de vista.',
+        },
+        {
+          id: 'd',
+          texto: 'No importa la alineación: atraviesan cualquier obstáculo.',
+          error: 'Al contrario: las microondas terrestres requieren alineación directa y línea de vista entre las antenas parabólicas.',
+        },
+      ],
+      correcta: 'a',
+    },
+    {
+      id: 'n4-t6-coaxial',
+      tipo: 'seleccion',
+      titulo: 'Identifica el cable',
+      enunciado: 'En la bobina más vieja del taller encuentras un cable con núcleo de cobre, aislante dieléctrico, malla metálica protectora y cubierta exterior. ¿Qué cable es?',
+      wiki: ['n4-coaxial', 'n4-fibra', 'n4-par-trenzado'],
+      porQue: 'El cable coaxial tiene núcleo de cobre, aislante dieléctrico, malla metálica protectora y cubierta exterior; se usa en CATV y en Ethernet antiguas.',
+      opciones: [
+        {
+          id: 'a',
+          texto: 'Fibra óptica',
+          error: 'La fibra transmite pulsos de luz en filamentos de vidrio o plástico, con núcleo y revestimiento; no tiene núcleo de cobre ni malla metálica.',
+        },
+        {
+          id: 'b',
+          texto: 'Par trenzado UTP',
+          error: 'El UTP son hilos de cobre trenzados entre sí, sin aislante dieléctrico ni malla metálica como las que describes.',
+        },
+        { id: 'c', texto: 'Cable coaxial' },
+      ],
+      correcta: 'c',
+    },
   ],
 
   /* --------------------------------------------------------------- Comms */

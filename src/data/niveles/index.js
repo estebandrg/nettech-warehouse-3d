@@ -10,6 +10,7 @@ import nivel5 from './nivel5.js';
 import nivel6 from './nivel6.js';
 import nivel7 from './nivel7.js';
 import nivel8 from './nivel8.js';
+import { TOTAL_NIVELES, siguienteNivel } from '../progresion.js';
 
 export const NIVELES = [nivel1, nivel2, nivel3, nivel4, nivel5, nivel6, nivel7, nivel8];
 
@@ -17,7 +18,8 @@ export function obtenerNivel(id) {
   return NIVELES[id - 1] ?? null;
 }
 
-/** Todas las guías NetWiki están abiertas desde el inicio (sin desbloqueo lineal). */
-export function nivelesConWikiVisible() {
-  return NIVELES;
+/** Niveles cuyas guías NetWiki ya están desbloqueadas: el actual y todos los anteriores. */
+export function nivelesConWikiVisible(completados) {
+  const tope = siguienteNivel(completados) ?? TOTAL_NIVELES;
+  return NIVELES.filter((n) => n.id <= tope);
 }

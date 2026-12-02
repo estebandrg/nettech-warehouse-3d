@@ -9,6 +9,7 @@ import { audio } from '../audio/AudioEngine.js';
 import Hud from './Hud.jsx';
 import { Menu, Pausa, Creditos, Ajustes } from './Pantallas.jsx';
 import { PanelMentor, PanelTarea, PanelConsulta, PanelResultado, PanelWiki, PanelComms } from './Paneles.jsx';
+import ShellTP from '../tp/ShellTP.jsx';
 import PanelMapa from './PanelMapa.jsx';
 import './ui.css';
 
@@ -85,6 +86,7 @@ export default function Interfaz() {
   let contenidoPanel = null;
   if (enJuego) {
     if (panel === 'mentor') contenidoPanel = <PanelMentor cerrar={cerrarPanel} />;
+    else if (panel === 'tp') contenidoPanel = <ShellTP cerrar={cerrarPanel} alAprobar={setResultado} />;
     else if (panel === 'tarea') contenidoPanel = <PanelTarea cerrar={cerrarPanel} />;
     else if (panel === 'consulta') contenidoPanel = <PanelConsulta cerrar={cerrarPanel} alAprobar={setResultado} />;
     else if (panel === 'resultado') contenidoPanel = <PanelResultado cerrar={cerrarPanel} resultado={resultado} />;

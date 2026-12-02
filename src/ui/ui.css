@@ -313,8 +313,41 @@
 }
 .ui-brillo { animation: ui-brillo 1.8s ease-in-out infinite; }
 
+/* -------------------------------------------------- trabajos prácticos (TP) */
+.tp-led {
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.tp-led-on {
+  animation: ui-pulso 2.6s ease-in-out infinite;
+}
+
+.tp-scope canvas {
+  image-rendering: auto;
+}
+
+.tp-rack {
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12), inset 0 22px 40px -28px rgba(0, 0, 0, 0.9);
+}
+.tp-slot {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), inset 0 -10px 18px -12px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes ui-rack-in {
+  0% { transform: translateX(-46%) scale(0.94); opacity: 0; }
+  55% { transform: translateX(4%) scale(1.01); opacity: 1; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+.ui-rack-in {
+  animation: ui-rack-in 0.62s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* La vibración del rack al montar un equipo incorrecto. */
+.tp-shake {
+  animation: ui-shake 0.42s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ui-aparecer, .ui-pop, .ui-shake, .ui-pulso, .ui-latido, .ui-flotar, .ui-scan, .ui-brillo {
+  .ui-aparecer, .ui-pop, .ui-shake, .ui-pulso, .ui-latido, .ui-flotar, .ui-scan, .ui-brillo, .ui-rack-in, .tp-shake, .tp-led-on {
     animation: none !important;
   }
   .ui-module, .ui-zone, .ui-bit {

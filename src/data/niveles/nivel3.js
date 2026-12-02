@@ -239,6 +239,77 @@ export default {
       ],
       correcta: 'b',
     },
+    {
+      id: 'n3-t4-central',
+      tipo: 'seleccion',
+      titulo: 'Falla el nodo central',
+      enunciado: 'En esa misma red en Estrella, ahora falla el switch central. ¿Cuál es el efecto?',
+      wiki: ['n3-estrella'],
+      porQue: 'Si falla el nodo central de una Estrella, se interrumpe toda la red; por eso el equipo central es su punto crítico.',
+      opciones: [
+        {
+          id: 'a',
+          texto: 'Solo se pierde una estación.',
+          error: 'Una estación caída no afecta a las demás, pero el nodo central conecta a todas: si falla, se interrumpe toda la red.',
+        },
+        {
+          id: 'b',
+          texto: 'La red sigue igual por su redundancia.',
+          error: 'La redundancia es una ventaja de la Malla. La Estrella depende del nodo central: si falla, se interrumpe toda la red.',
+        },
+        { id: 'c', texto: 'Se interrumpe toda la red.' },
+      ],
+      correcta: 'c',
+    },
+    {
+      id: 'n3-t5-anillo',
+      tipo: 'seleccion',
+      titulo: 'Un nodo falla en el anillo',
+      enunciado: 'En un anillo Token Ring (IEEE 802.5) un nodo falla y el anillo se interrumpe. ¿Qué recurso evita ese problema?',
+      wiki: ['n3-anillo'],
+      porQue: 'En el Anillo, un fallo en un nodo interrumpe el anillo, a menos que se use doble anillo.',
+      opciones: [
+        {
+          id: 'a',
+          texto: 'Pasar la red a un cable troncal compartido.',
+          error: 'Un troncal compartido es un Bus, con su propia debilidad: si cae el cable troncal, cae toda la red. Para el anillo la solución es el doble anillo.',
+        },
+        { id: 'b', texto: 'Usar un doble anillo.' },
+        {
+          id: 'c',
+          texto: 'No hace falta nada: el testigo salta el nodo caído.',
+          error: 'En un anillo simple, un fallo en un nodo interrumpe el anillo. Solo con doble anillo se evita.',
+        },
+      ],
+      correcta: 'b',
+    },
+    {
+      id: 'n3-t6-malla',
+      tipo: 'seleccion',
+      titulo: 'Máxima tolerancia a fallos',
+      enunciado: 'La Municipalidad exige alta tolerancia a fallos y redundancia, aunque cueste más cableado y puertos. ¿Qué topología recomiendas?',
+      wiki: ['n3-malla', 'n3-concepto-bus', 'n3-estrella'],
+      porQue: 'La Malla ofrece alta tolerancia a fallos y redundancia, con el costo elevado de cableado y puertos.',
+      opciones: [
+        {
+          id: 'a',
+          texto: 'Bus',
+          error: 'El Bus es económico, pero si falla el cable troncal cae toda la red: no es tolerante a fallos.',
+        },
+        {
+          id: 'b',
+          texto: 'Estrella',
+          error: 'En la Estrella, si falla el nodo central se interrumpe toda la red: no ofrece la redundancia pedida.',
+        },
+        { id: 'c', texto: 'Malla' },
+        {
+          id: 'd',
+          texto: 'Árbol',
+          error: 'El Árbol es jerárquico, con raíz y ramificaciones sin ciclos: no ofrece la redundancia de conexiones de una Malla.',
+        },
+      ],
+      correcta: 'c',
+    },
   ],
 
   /* --------------------------------------------------------------- Comms */

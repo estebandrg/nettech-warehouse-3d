@@ -151,6 +151,24 @@ export const useJuego = crearStore((set, get) => ({
   },
 
   /**
+   * Completa un nivel resuelto como trabajo práctico (TP): marca sus tareas, registra la
+   * consulta excelente y aprueba el nivel reutilizando el flujo de recompensas existente.
+   */
+  completarTP() {
+    const s = get();
+    const nivel = obtenerNivel(s.nivelActivo);
+    if (!nivel) return { ok: false, motivo: 'sin-nivel' };
+    for (const t of nivel.tareas) {
+      if (!get().progreso[t.id]?.resuelta) get().registrarTarea(t.id, true);
+    }
+    if (!get().consulta) {
+      const mejor = nivel.comms.consultaTecnica.opciones.find((o) => o.calidad === 'excelente');
+      if (mejor) get().responderConsulta(mejor.id);
+    }
+    return get().aprobarNivel();
+  },
+
+  /**
    * Aprueba el nivel activo si TODAS sus tareas están resueltas. La primera vez entrega la
    * recompensa (rango, herramienta, mesa, créditos y reputación); repetirlo no la duplica.
    */

@@ -4,6 +4,7 @@ import { useJuego } from '../state/useJuego.js';
 import { obtenerNivel, nivelesConWikiVisible } from '../data/niveles/index.js';
 import { CONTACTOS } from '../data/schema.js';
 import { audio } from '../audio/AudioEngine.js';
+import { tieneTP } from '../tp/registro.js';
 import { AnilloProgreso, Barra, Boton, Chip, Insignia, Marco, Tecla, VisualDemo } from './comunes.jsx';
 import Solver from './Tareas.jsx';
 
@@ -44,7 +45,11 @@ export function PanelMentor({ cerrar }) {
             <span className="font-mono text-[11px] text-slate-500">{Math.max(0, mostrados)}/{total}</span>
           </div>
           {ultimo ? (
-            <Boton variante="exito" onClick={() => useJuego.getState().abrirPanel('tarea')} icono="▶">Ir a las tareas</Boton>
+            tieneTP(nivel.id) ? (
+              <Boton variante="exito" onClick={() => useJuego.getState().abrirPanel('tp')} icono="⚙">Ir al trabajo práctico</Boton>
+            ) : (
+              <Boton variante="exito" onClick={() => useJuego.getState().abrirPanel('tarea')} icono="▶">Ir a las tareas</Boton>
+            )
           ) : (
             <Boton variante="primario" onClick={() => setPaso((p) => p + 1)} icono={paso < 0 ? '▶' : '›'}>{paso < 0 ? 'Ver demostración' : 'Siguiente'}</Boton>
           )}

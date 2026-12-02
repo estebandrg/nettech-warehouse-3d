@@ -291,6 +291,72 @@ export default {
       ],
       correcta: 'c',
     },
+    {
+      id: 'n2-t4-broadcast',
+      tipo: 'seleccion',
+      titulo: 'Tecnología de transmisión',
+      enunciado: 'Todas las máquinas de la sala comparten un único canal de comunicación, como en una LAN en bus o en el Wi-Fi. ¿Qué tipo de red es?',
+      wiki: ['n2-tecnologia'],
+      porQue: 'Las redes broadcast comparten un único canal entre todas las máquinas; las punto a punto usan conexiones individuales entre pares y requieren routing.',
+      opciones: [
+        { id: 'a', texto: 'Red broadcast' },
+        {
+          id: 'b',
+          texto: 'Red punto a punto',
+          error: 'Las redes punto a punto tienen múltiples conexiones individuales entre pares de máquinas y requieren algoritmos de enrutamiento; aquí el canal es compartido.',
+        },
+        {
+          id: 'c',
+          texto: 'PAN',
+          error: 'PAN clasifica por alcance (cobertura personal), no por tecnología de transmisión. Compartir un único canal es una red broadcast.',
+        },
+      ],
+      correcta: 'a',
+    },
+    {
+      id: 'n2-t5-internet',
+      tipo: 'seleccion',
+      titulo: 'Qué es Internet',
+      enunciado: 'El director del colegio pregunta qué es exactamente Internet. Elige la respuesta correcta según el manual.',
+      wiki: ['n2-alcance'],
+      porQue: 'Internet es la red global de redes interconectadas mediante gateways y routers con protocolo TCP/IP.',
+      opciones: [
+        {
+          id: 'a',
+          texto: 'Una LAN muy grande de una sola oficina.',
+          error: 'Una LAN cubre un aula, oficina o edificio. Internet es una red global de redes interconectadas.',
+        },
+        { id: 'b', texto: 'La red global de redes interconectadas mediante gateways y routers con protocolo TCP/IP.' },
+        {
+          id: 'c',
+          texto: 'Un switch con muchos puertos.',
+          error: 'Un switch es un dispositivo de capa 2. Internet es la red global de redes interconectadas con gateways y routers.',
+        },
+      ],
+      correcta: 'b',
+    },
+    {
+      id: 'n2-t6-switch',
+      tipo: 'seleccion',
+      titulo: 'Tramas directas al destino',
+      enunciado: 'En el rack quieres dividir los dominios de colisión y que cada trama llegue solo al puerto del destino, según una tabla MAC. ¿Qué dispositivo eliges?',
+      wiki: ['n2-dispositivos', 'n2-eleccion'],
+      porQue: 'El Switch (capa 2) reenvía tramas directo al puerto del destino según su tabla MAC, dividiendo dominios de colisión; el Hub reenvía a todos los puertos.',
+      opciones: [
+        {
+          id: 'a',
+          texto: 'Hub',
+          error: 'El hub reenvía todo el tráfico a todos sus puertos y mantiene un dominio de colisión único; no usa tabla MAC.',
+        },
+        { id: 'b', texto: 'Switch' },
+        {
+          id: 'c',
+          texto: 'Gateway',
+          error: 'El gateway traduce protocolos entre sistemas con formatos de datos distintos; no reenvía tramas según una tabla MAC.',
+        },
+      ],
+      correcta: 'b',
+    },
   ],
 
   /* --------------------------------------------------------------- Comms */
