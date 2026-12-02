@@ -66,7 +66,7 @@ export default function ShellTP({ cerrar, alAprobar }) {
         </div>
       </header>
 
-      <main className="ui-scroll relative min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
+      <main className="relative min-h-0 flex-1 overflow-hidden">
         <Escena onCompletar={finalizar} />
       </main>
     </div>
