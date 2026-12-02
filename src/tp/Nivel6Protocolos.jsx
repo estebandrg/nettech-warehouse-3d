@@ -187,6 +187,7 @@ export default function Nivel6Protocolos({ onCompletar }) {
     }
     audio.notificacion();
     setError(null);
+    setFallo(null);
     setExito(true);
     setAcierto(id);
     clearTimeout(timer.current);

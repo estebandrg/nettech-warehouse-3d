@@ -44,7 +44,7 @@ function EquipoCert({ equipo, resuelto, fallo, onElegir }) {
           <sphereGeometry args={[0.03, 12, 12]} />
           <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.4} />
         </mesh>
-        <Etiqueta3D texto={equipo.nombre} color={color} ancho={0.7} alto={0.13} position={[0, 0.29, 0]} />
+        <Etiqueta3D texto={equipo.nombre} color={color} ancho={0.6} alto={0.12} position={[0, 0.29, 0]} />
       </group>
     </group>
   );
@@ -130,7 +130,7 @@ function Escena8({ equipoOk, longitud, longitudOk, bits, octetoOk, valor, fallo,
       {/* rótulos de estación */}
       <Etiqueta3D texto="1 · PRIMER CHEQUEO" color={equipoOk ? '#34d399' : '#22d3ee'} ancho={1.5} alto={0.2} position={[-2.05, 1.0, -0.1]} />
       <Etiqueta3D texto="2 · TRAMO UTP" color={longitudOk ? '#34d399' : '#fbbf24'} ancho={1.4} alto={0.2} position={[0, 1.0, -0.1]} />
-      <Etiqueta3D texto="3 · OCTETO 192" color={octetoOk ? '#34d399' : '#34d399'} ancho={1.5} alto={0.2} position={[1.6, 1.0, -0.1]} />
+      <Etiqueta3D texto="3 · OCTETO 192" color={octetoOk ? '#34d399' : '#22d3ee'} ancho={1.5} alto={0.2} position={[1.6, 1.0, -0.1]} />
 
       {EQUIPOS.map((e) => (
         <EquipoCert key={e.id} equipo={e} resuelto={equipoOk} fallo={fallo === e.id} onElegir={onEquipo} />
@@ -202,6 +202,15 @@ export default function Nivel8Certificacion({ onCompletar }) {
   const completo = equipoOk && longitudOk && octetoOk;
   useCierreTP(completo, onCompletar, 1600);
 
+  // El éxito del octeto se deriva del valor actual, no de un cálculo dentro
+  // del handler: así no se pierde si se tocan dos bits muy rápido.
+  useEffect(() => {
+    if (octetoOk || valor !== OBJETIVO_OCTETO) return;
+    audio.notificacion();
+    setError(null);
+    setOctetoOk(true);
+  }, [valor, octetoOk]);
+
   const elegirEquipo = (equipo) => {
     if (equipoOk) return;
     if (!equipo.correcto) {
@@ -213,6 +222,8 @@ export default function Nivel8Certificacion({ onCompletar }) {
       return;
     }
     audio.notificacion();
+    clearTimeout(timer.current);
+    setFallo(null);
     setError(null);
     setEquipoOk(true);
   };
@@ -221,6 +232,7 @@ export default function Nivel8Certificacion({ onCompletar }) {
     if (longitudOk) return;
     const siguiente = (longitudIdx + 1) % LONGITUDES.length;
     audio.clicRJ45();
+    setError(null);
     setLongitudIdx(siguiente);
     if (LONGITUDES[siguiente] === 100) {
       audio.notificacion();
@@ -231,13 +243,8 @@ export default function Nivel8Certificacion({ onCompletar }) {
   const cambiarBit = (i) => {
     if (octetoOk) return;
     audio.clicRJ45();
-    const nuevos = bits.map((b, idx) => (idx === i ? !b : b));
-    setBits(nuevos);
-    const nuevoValor = nuevos.reduce((acc, b, idx) => acc + (b ? PESOS[idx] : 0), 0);
-    if (nuevoValor === OBJETIVO_OCTETO) {
-      audio.notificacion();
-      setOctetoOk(true);
-    }
+    setError(null);
+    setBits((prev) => prev.map((b, idx) => (idx === i ? !b : b)));
   };
 
   return (

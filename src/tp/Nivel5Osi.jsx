@@ -43,12 +43,14 @@ function Piso({ capa, resuelto, fallo, onElegir }) {
       <group
         onClick={(e) => {
           e.stopPropagation();
-          if (!resuelto) onElegir(capa.n);
+          // También respondemos en pisos ya diagnosticados para no dejar
+          // clics mudos, que parecen un bug.
+          onElegir(capa.n);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHover(true);
-          if (!resuelto) gl.domElement.style.cursor = 'pointer';
+          gl.domElement.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
           setHover(false);
@@ -144,6 +146,11 @@ export default function Nivel5Osi({ onCompletar }) {
 
   const elegir = (capa) => {
     if (!caso || exito || completo) return;
+    if (resueltas.includes(capa)) {
+      audio.alerta();
+      setError('Esa capa ya está diagnosticada. Fijate en la falla actual.');
+      return;
+    }
     if (capa !== caso.capa) {
       audio.alerta();
       setError(`Esa no es la capa ${caso.capa}. Volvé a leer la falla.`);
@@ -154,6 +161,7 @@ export default function Nivel5Osi({ onCompletar }) {
     }
     audio.notificacion();
     setError(null);
+    setFallo(null);
     setExito(true);
     setResueltas((prev) => [...new Set([...prev, capa])]);
     clearTimeout(timer.current);

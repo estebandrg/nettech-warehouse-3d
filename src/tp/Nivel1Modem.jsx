@@ -201,7 +201,8 @@ function PantallaOnda({ enBanda, frecuencia }) {
 }
 
 /** Deslizador físico de frecuencia sobre el banco. */
-function Deslizador({ frecuencia, setFrecuencia, activo }) {
+function Deslizador({ frecuencia, setFrecuencia, activo, onInactivo }) {
+  const gl = useThree((s) => s.gl);
   const arrastrando = useRef(false);
   const aplicar = (xMundo) => {
     if (!activo) return;
@@ -239,6 +240,10 @@ function Deslizador({ frecuencia, setFrecuencia, activo }) {
         rotation={[-Math.PI / 2, 0, 0]}
         onPointerDown={(e) => {
           e.stopPropagation();
+          if (!activo) {
+            onInactivo?.();
+            return;
+          }
           arrastrando.current = true;
           aplicar(e.point.x);
         }}
@@ -251,7 +256,11 @@ function Deslizador({ frecuencia, setFrecuencia, activo }) {
           e.stopPropagation();
           arrastrando.current = false;
         }}
-        onPointerOut={() => { arrastrando.current = false; }}
+        onPointerOver={() => { gl.domElement.style.cursor = activo ? 'ew-resize' : 'pointer'; }}
+        onPointerOut={() => {
+          arrastrando.current = false;
+          gl.domElement.style.cursor = 'default';
+        }}
       >
         <planeGeometry args={[TRACK + 0.4, 0.85]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -262,7 +271,7 @@ function Deslizador({ frecuencia, setFrecuencia, activo }) {
 
 /* ------------------------------------------------------------------- escena */
 
-function Escena1({ conectados, onCable, frecuencia, setFrecuencia, todas, enBanda, modulado, onModem }) {
+function Escena1({ conectados, onCable, frecuencia, setFrecuencia, todas, enBanda, modulado, onModem, onSlidingInactivo }) {
   const gl = useThree((s) => s.gl);
   const etiqueta = useMemo(() => crearTexturaEtiqueta('MICROFILTRO', '#22d3ee'), []);
   const etiquetaModem = useMemo(() => crearTexturaEtiqueta('MODEM ADSL', '#34d399'), []);
@@ -358,11 +367,12 @@ function Escena1({ conectados, onCable, frecuencia, setFrecuencia, todas, enBand
         position={[1.75, 0.11, -0.55]}
         onClick={(e) => {
           e.stopPropagation();
-          if (todas && enBanda && !modulado) onModem();
+          // El padre decide y muestra un aviso si todavía falta un paso.
+          onModem();
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
-          if (todas && enBanda && !modulado) gl.domElement.style.cursor = 'pointer';
+          if (!modulado) gl.domElement.style.cursor = 'pointer';
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
@@ -402,7 +412,7 @@ function Escena1({ conectados, onCable, frecuencia, setFrecuencia, todas, enBand
       </group>
 
       {/* deslizador */}
-      <Deslizador frecuencia={frecuencia} setFrecuencia={setFrecuencia} activo={todas} />
+      <Deslizador frecuencia={frecuencia} setFrecuencia={setFrecuencia} activo={todas} onInactivo={onSlidingInactivo} />
 
       {/* cables */}
       {CABLES.map((c) => (
@@ -414,7 +424,7 @@ function Escena1({ conectados, onCable, frecuencia, setFrecuencia, todas, enBand
 
 /* --------------------------------------------------------------------- HUD */
 
-function Hud1({ conectados, todas, frecuencia, enBanda, modulado }) {
+function Hud1({ conectados, todas, frecuencia, enBanda, modulado, aviso }) {
   const cables = CABLES.filter((c) => conectados[c.id]).length;
   const paso = modulado ? 2 : todas && enBanda ? 2 : todas ? 1 : 0;
   const instruccion = modulado
@@ -433,6 +443,7 @@ function Hud1({ conectados, todas, frecuencia, enBanda, modulado }) {
           <span className="text-neon-cyan">INSTALACIÓN 3D</span>
         </div>
         <p className="text-xs leading-snug text-slate-200">{instruccion}</p>
+        {aviso && <p className="mt-1 text-[11px] font-semibold text-neon-amber">{aviso}</p>}
         <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[10px] text-slate-500">
           <span>Cables {cables}/3</span>
           <span className="h-1 w-1 rounded-full bg-slate-600" />
@@ -450,6 +461,7 @@ export default function Nivel1Modem({ onCompletar }) {
   const [conectados, setConectados] = useState({});
   const [frecuencia, setFrecuencia] = useState(3850);
   const [modulado, setModulado] = useState(false);
+  const [aviso, setAviso] = useState(null);
 
   const todas = CABLES.every((c) => conectados[c.id]);
   const enBanda = frecuencia >= BANDA_MIN && frecuencia <= BANDA_MAX;
@@ -462,9 +474,37 @@ export default function Nivel1Modem({ onCompletar }) {
     return () => clearTimeout(t);
   }, [modulado, onCompletar]);
 
+  // Cuando se cumplen las condiciones, el aviso deja de tener sentido.
+  useEffect(() => {
+    if (todas && enBanda) setAviso(null);
+  }, [todas, enBanda]);
+
   const conectar = (c) => {
     audio.clicRJ45();
     setConectados((x) => ({ ...x, [c.id]: true }));
+  };
+
+  const intentarModem = () => {
+    if (modulado) return;
+    if (!todas) {
+      audio.alerta();
+      setAviso('Antes de modular, conectá los 3 cables RJ-11 del banco.');
+      return;
+    }
+    if (!enBanda) {
+      audio.alerta();
+      setAviso('Ajustá el deslizador a la banda vocal (300–3000 Hz) antes de modular.');
+      return;
+    }
+    audio.notificacion();
+    setAviso(null);
+    setModulado(true);
+  };
+
+  const intentarDeslizador = () => {
+    if (todas) return;
+    audio.alerta();
+    setAviso('El deslizador se habilita cuando los 3 cables están conectados.');
   };
 
   return (
@@ -478,13 +518,11 @@ export default function Nivel1Modem({ onCompletar }) {
           todas={todas}
           enBanda={enBanda}
           modulado={modulado}
-          onModem={() => {
-            audio.notificacion();
-            setModulado(true);
-          }}
+          onModem={intentarModem}
+          onSlidingInactivo={intentarDeslizador}
         />
       </Canvas>
-      <Hud1 conectados={conectados} todas={todas} frecuencia={frecuencia} enBanda={enBanda} modulado={modulado} />
+      <Hud1 conectados={conectados} todas={todas} frecuencia={frecuencia} enBanda={enBanda} modulado={modulado} aviso={aviso} />
     </div>
   );
 }

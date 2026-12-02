@@ -38,11 +38,13 @@ function Bobina({ medio, atenuado, onElegir, resaltado, fallo }) {
       <group
         onClick={(e) => {
           e.stopPropagation();
-          if (!atenuado) onElegir(medio.id);
+          // Aunque esté atenuada (tipo equivocado para esta consigna) damos
+          // feedback; antes el clic no hacía nada y parecía un bug.
+          onElegir(medio.id);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
-          if (!atenuado) gl.domElement.style.cursor = 'pointer';
+          gl.domElement.style.cursor = 'pointer';
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
@@ -69,11 +71,13 @@ function Palanca({ modo, atenuado, fallo, onElegir }) {
       <group
         onClick={(e) => {
           e.stopPropagation();
-          if (!atenuado) onElegir(modo.id);
+          // Igual que en las bobinas: un clic sobre una palanca atenuada
+          // responde con un mensaje en vez de no hacer nada.
+          onElegir(modo.id);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
-          if (!atenuado) gl.domElement.style.cursor = 'pointer';
+          gl.domElement.style.cursor = 'pointer';
         }}
         onPointerOut={() => { gl.domElement.style.cursor = 'default'; }}
       >
@@ -181,7 +185,15 @@ export default function Nivel4Medios({ onCompletar }) {
     if (!caso || exito || completo) return;
     if (id !== caso.necesita) {
       audio.alerta();
-      setError('Ese no es. Volvé a leer la consigna y elegí otro objeto del taller.');
+      const esMedioElegido = MEDIOS.some((m) => m.id === id);
+      const necesitaMedio = caso.tipo === 'medio';
+      setError(
+        esMedioElegido !== necesitaMedio
+          ? necesitaMedio
+            ? 'Esta consigna es sobre medios: elegí una bobina de cable.'
+            : 'Esta consigna es sobre dúplex: elegí una palanca de modo.'
+          : 'Ese no es. Volvé a leer la consigna y elegí otro objeto del taller.',
+      );
       setFallo(id);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setFallo(null), 900);
@@ -189,6 +201,7 @@ export default function Nivel4Medios({ onCompletar }) {
     }
     audio.notificacion();
     setError(null);
+    setFallo(null);
     setExito(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
