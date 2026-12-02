@@ -9,10 +9,22 @@ import { Boton, Tecla } from '../ui/comunes.jsx';
 import { tieneTP } from './registro.js';
 import Nivel1Modem from './Nivel1Modem.jsx';
 import Nivel2Rack from './Nivel2Rack.jsx';
+import Nivel3Topologias from './Nivel3Topologias.jsx';
+import Nivel4Medios from './Nivel4Medios.jsx';
+import Nivel5Osi from './Nivel5Osi.jsx';
+import Nivel6Protocolos from './Nivel6Protocolos.jsx';
+import Nivel7Numeracion from './Nivel7Numeracion.jsx';
+import Nivel8Certificacion from './Nivel8Certificacion.jsx';
 
 const ESCENAS = {
   1: Nivel1Modem,
   2: Nivel2Rack,
+  3: Nivel3Topologias,
+  4: Nivel4Medios,
+  5: Nivel5Osi,
+  6: Nivel6Protocolos,
+  7: Nivel7Numeracion,
+  8: Nivel8Certificacion,
 };
 
 export default function ShellTP({ cerrar, alAprobar }) {
