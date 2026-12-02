@@ -104,7 +104,7 @@ function BotonVerificar({ onVerificar, activo }) {
   const gl = useThree((s) => s.gl);
   return (
     <group
-      position={[0, -0.62, 1.85]}
+      position={[0, 0.3, 2.05]}
       onClick={(e) => {
         e.stopPropagation();
         onVerificar();
@@ -172,6 +172,7 @@ function Hud3({ ronda, aristas, error, exito }) {
         </div>
         <p className="text-xs font-bold text-slate-100">Armá una red en {actual?.nombre ?? '—'}</p>
         <p className="mt-0.5 text-xs leading-snug text-slate-300">{actual?.pista}</p>
+        <p className="mt-1 text-[10px] leading-snug text-slate-500">Elegí dos nodos para tender un cable (repetí el par para quitarlo). La ronda avanza sola al completar la topología; usá VERIFICAR si querés comprobar antes.</p>
         {error && <p className="mt-1 text-[11px] font-semibold text-neon-red">{error}</p>}
         {exito && <p className="mt-1 text-[11px] font-semibold text-neon-green">¡Topología correcta!</p>}
         <p className="mt-1 font-mono text-[10px] text-slate-500">Cables: {aristas.length}</p>
@@ -198,31 +199,12 @@ export default function Nivel3Topologias({ onCompletar }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   useCierreTP(completo, onCompletar, 1500);
 
-  const elegir = (id) => {
-    if (exito) return;
-    if (seleccion === null) {
-      setSeleccion(id);
-      return;
-    }
-    if (seleccion === id) {
-      setSeleccion(null);
-      return;
-    }
-    const k = clave(seleccion, id);
-    audio.clicRJ45();
-    setAristas((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
-    setSeleccion(null);
+  const coinciden = (arr) => {
+    const esperado = RONDAS[ronda].esperado;
+    return esperado.length === arr.length && esperado.every((k) => arr.includes(k));
   };
 
-  const verificar = () => {
-    if (exito) return;
-    const esperado = RONDAS[ronda].esperado;
-    const ok = esperado.length === aristas.length && esperado.every((k) => aristas.includes(k));
-    if (!ok) {
-      audio.alerta();
-      setError(`Todavía no es ${RONDAS[ronda].nombre}. Revisá las conexiones y volvé a intentar.`);
-      return;
-    }
+  const aprobar = () => {
     audio.notificacion();
     setError(null);
     setExito(true);
@@ -237,6 +219,35 @@ export default function Nivel3Topologias({ onCompletar }) {
         setAristas([]);
       }
     }, 1000);
+  };
+
+  const elegir = (id) => {
+    if (exito) return;
+    if (seleccion === null) {
+      setSeleccion(id);
+      return;
+    }
+    if (seleccion === id) {
+      setSeleccion(null);
+      return;
+    }
+    const k = clave(seleccion, id);
+    audio.clicRJ45();
+    const nuevas = aristas.includes(k) ? aristas.filter((x) => x !== k) : [...aristas, k];
+    setAristas(nuevas);
+    setSeleccion(null);
+    // Al completar la topología exacta, la ronda avanza sin necesidad de pulsar nada.
+    if (coinciden(nuevas)) aprobar();
+  };
+
+  const verificar = () => {
+    if (exito) return;
+    if (!coinciden(aristas)) {
+      audio.alerta();
+      setError(`Todavía no es ${RONDAS[ronda].nombre}. Revisá las conexiones y volvé a intentar.`);
+      return;
+    }
+    aprobar();
   };
 
   return (
